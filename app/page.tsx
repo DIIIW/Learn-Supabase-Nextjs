@@ -1,40 +1,91 @@
-import { DeployButton } from "@/components/deploy-button";
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
-import { hasEnvVars } from "@/lib/utils";
-import Link from "next/link";
-import { Suspense } from "react";
+"use client";
 
-export default function Home() {
+import { Suspense } from "react";
+import { useFormState } from "react-dom";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+// import { register } from "./action";
+import { register, type RegisterState } from "./action";
+
+const initialState: RegisterState = {
+  success: false,
+  message: null,
+};
+
+// Content component that uses cookies
+async function HomeContent() {
+  const [state, formAction] = useFormState(register, initialState);
+
   return (
     <main className="min-h-screen flex flex-col items-center">
       <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
-              </div>
-            </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
-            )}
-          </div>
-        </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          <Hero />
-          <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Next steps</h2>
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
+
+        <div className="animate-fade-in flex-1 flex flex-col gap-20 max-w-5xl p-5">
+          
+          <main className="flex flex-col mt-4 gap-4 mb-2">
+            <h1>Register Form</h1>
+            <form action={formAction}>
+                
+                <div className="flex gap-2 items-center mb-2 w-full">
+                  <Label className="text-md" htmlFor="fullname">
+                    Fullname
+                  </Label>
+                    <Input
+                      name="fullname"
+                      placeholder="your full name"
+                      required
+                    />
+                </div>
+                
+                <div className="flex gap-2 items-center mb-2 w-full">
+                  <Label className="text-md" htmlFor="email">
+                    Email
+                  </Label>
+                    <Input
+                      name="email"
+                      placeholder="m@example.com"
+                      required
+                    />
+                </div>
+                
+                <div className="flex gap-2 items-center mb-2 w-full">
+                  <Label className="text-md" htmlFor="tel">
+                    Tel
+                  </Label>
+                    <Input
+                      name="tel"
+                      placeholder="0-XXX-XXX-XXXX"
+                      required
+                    />
+                </div>
+                
+                <div className="flex gap-2 items-center mb-2 w-full">
+                  <Label className="text-md" htmlFor="tel">
+                    attachment
+                  </Label>
+                    <Input
+                      type="file"
+                      name="attachment"
+                      required
+                    />
+                </div>
+              
+              <button className="bg-green-500 rounded-md px-4 py-2 text-foreground mb-2 w-full">
+                Register
+              </button>
+
+              {state.message && !state.success && (
+                <div className="bg-red-500 text-white p-4 rounded">
+                  Error: {state.message}
+                </div>
+              )}
+              {state.success && (
+                <div className="bg-green-100 p-4 rounded-md">Register Successful !</div>
+              )}
+
+            </form>
           </main>
         </div>
 
@@ -50,9 +101,17 @@ export default function Home() {
               Supabase
             </a>
           </p>
-          <ThemeSwitcher />
         </footer>
       </div>
     </main>
+  );
+}
+
+// Main page component
+export default function Home() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <HomeContent />
+    </Suspense>
   );
 }

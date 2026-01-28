@@ -57,6 +57,22 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      keyframes: {
+        'in': {
+        '0%': { 
+          opacity: '0',
+          transform: 'translateY(10px)'
+        },
+        '100%': { 
+          opacity: '1',
+          transform: 'translateY(0)'
+        },
+      },
+      },
+      // 2. Define the Animation utility (how long it takes)
+      animation: {
+        'in': 'in 0.6s ease-out forwards',
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],
